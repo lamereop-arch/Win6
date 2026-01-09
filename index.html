@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gamer Gold | Ultra Pro</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root { --green: #00e676; --bg: #050a0f; --card: #101923; --text: #94a3b8; }
+        body { background: var(--bg); color: white; font-family: 'Segoe UI', sans-serif; margin: 0; padding: 0; }
+        
+        #loginOverlay { position: fixed; inset: 0; background: var(--bg); z-index: 999999; display: flex; align-items: center; justify-content: center; }
+        .login-box { background: var(--card); padding: 40px; border-radius: 20px; width: 85%; max-width: 350px; text-align: center; border: 1px solid #1e293b; }
+        
+        #mainContent { display: none; }
+        header { padding: 20px; display: flex; justify-content: space-between; align-items: center; background: #0b1219; border-bottom: 1px solid #1e293b; }
+        .points-box { color: var(--green); border: 1px solid var(--green); padding: 5px 15px; border-radius: 12px; font-weight: bold; }
+
+        .page { display: none; padding: 20px; padding-bottom: 100px; }
+        .page.active { display: block; }
+
+        .withdraw-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 20px; }
+        .withdraw-card { background: var(--card); border-radius: 15px; padding: 20px; text-align: center; cursor: pointer; border: 1px solid #1e293b; }
+        .withdraw-card i { font-size: 30px; color: var(--green); margin-bottom: 10px; }
+
+        input { width: 100%; padding: 15px; margin-bottom: 15px; border-radius: 10px; border: 1px solid #1e293b; background: #0b1219; color: white; box-sizing: border-box; }
+        .btn-green { width: 100%; background: var(--green); padding: 15px; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; color: black; }
+        
+        .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.9); display: none; align-items: center; justify-content: center; z-index: 1000000; }
+        .modal-body { background: var(--card); width: 90%; max-width: 420px; border-radius: 20px; padding: 25px; position: relative; border: 1px solid var(--green); max-height: 80vh; overflow-y: auto; }
+
+        .nav { position: fixed; bottom: 0; width: 100%; background: #0b1219; display: flex; padding: 15px 0; border-top: 1px solid #1e293b; }
+        .nav-item { flex: 1; text-align: center; color: var(--text); cursor: pointer; }
+        .nav-item.active { color: var(--green); }
+
+        .log-item { background: #1e293b; padding: 12px; border-radius: 10px; margin-bottom: 10px; border-right: 4px solid var(--green); }
+    </style>
+</head>
+<body>
+
+<div id="loginOverlay">
+    <div class="login-box">
+        <h2 style="color: var(--green);">Gamer Gold</h2>
+        <input type="text" id="user" placeholder="اسم المستخدم">
+        <input type="password" id="pass" placeholder="كلمة المرور">
+        <button class="btn-green" onclick="doLogin()">دخول</button>
+    </div>
+</div>
+
+<div id="mainContent">
+    <header>
+        <div id="uNameDisplay">مرحباً</div>
+        <div class="points-box" id="uPointsDisplay">0 MC</div>
+    </header>
+
+    <div id="homePage" class="page active">
+        <div style="text-align:center; padding: 40px; background: var(--card); border-radius: 20px; border: 1px solid #1e293b;">
+            <i class="fas fa-coins" style="font-size: 50px; color: var(--green); margin-bottom: 20px;"></i>
+            <h3>مركز الأرباح</h3>
+            <button class="btn-green" onclick="window.open('https://reward-me.eu/f3231a2a-ed65-11f0-9576-8a5fb7be40ea')">ابدأ العروض</button>
+        </div>
+    </div>
+
+    <div id="walletPage" class="page">
+        <h3>المحفظة (طرق السحب)</h3>
+        <div class="withdraw-grid">
+            <div class="withdraw-card" onclick="openModal('Google')"><i class="fab fa-google-play"></i><br>Google Play</div>
+            <div class="withdraw-card" onclick="openModal('Roblox')"><i class="fas fa-gamepad"></i><br>Roblox</div>
+            <div class="withdraw-card" onclick="openModal('Visa')"><i class="fas fa-credit-card"></i><br>Visa Cards</div>
+            <div class="withdraw-card" onclick="openModal('Numbers')"><i class="fas fa-sms"></i><br>أرقام أمريكية</div>
+            <div class="withdraw-card" onclick="openModal('Proxy')"><i class="fas fa-shield-alt"></i><br>Proxy S5</div>
+            <div class="withdraw-card" onclick="openModal('Digital')"><i class="fas fa-wallet"></i><br>محفظة USDT</div>
+        </div>
+    </div>
+
+    <div id="historyPage" class="page">
+        <h3>سجل العمليات</h3>
+        <div id="historyList"></div>
+    </div>
+
+    <nav class="nav">
+        <div class="nav-item active" onclick="showP('homePage', this)"><i class="fas fa-home"></i><br>الرئيسية</div>
+        <div class="nav-item" onclick="showP('walletPage', this)"><i class="fas fa-wallet"></i><br>المحفظة</div>
+        <div class="nav-item" onclick="showP('historyPage', this)"><i class="fas fa-history"></i><br>السجل</div>
+    </nav>
+</div>
+
+<div id="drawModal" class="modal">
+    <div class="modal-body">
+        <span onclick="this.parentElement.parentElement.style.display='none'" style="position:absolute; top:10px; right:20px; cursor:pointer; font-size:25px;">&times;</span>
+        <h3 id="modalTitle" style="color: var(--green);">سحب</h3>
+        <div id="modalOptions"></div>
+    </div>
+</div>
+
+<script>
+    let userPoints = parseInt(localStorage.getItem('pts')) || 0;
+    let logs = JSON.parse(localStorage.getItem('logs')) || [];
+
+    const items = {
+        'Google': [{n:'بطاقة 5$', p:5000}, {n:'بطاقة 10$', p:10000}, {n:'بطاقة 25$', p:25000}],
+        'Roblox': [{n:'100 Robux', p:1000}, {n:'500 Robux', p:5000}, {n:'1000 Robux', p:10000}],
+        'Visa': [{n:'Visa $1', p:1000}, {n:'Visa $5', p:5000}, {n:'Visa $10', p:10000}],
+        'Numbers': [{n:'رقم أمريكي واتساب', p:1000}, {n:'رقم أمريكي تليجرام', p:1000}],
+        'Proxy': [{n:'S5 Proxy (يومي)', p:1500}, {n:'S5 Proxy (أسبوعي)', p:7000}],
+        'Digital': [{n:'USDT 1$ (TRC20)', p:1000}, {n:'USDT 5$ (TRC20)', p:5000}]
+    };
+
+    function doLogin() {
+        let u = document.getElementById('user').value;
+        let p = document.getElementById('pass').value;
+        if (u === 'm' && p === 'm') { userPoints = 99000000; saveAndEnter("الأدمن m"); }
+        else if (u && p) { saveAndEnter(u); }
+    }
+
+    function saveAndEnter(name) {
+        localStorage.setItem('pts', userPoints);
+        localStorage.setItem('user', name);
+        localStorage.setItem('isLoggedIn', 'true');
+        location.reload();
+    }
+
+    window.onload = function() {
+        if (localStorage.getItem('isLoggedIn') === 'true') {
+            document.getElementById('loginOverlay').style.display = 'none';
+            document.getElementById('mainContent').style.display = 'block';
+            updateUI();
+        }
+    }
+
+    function updateUI() {
+        document.getElementById('uNameDisplay').innerText = "مرحباً: " + localStorage.getItem('user');
+        document.getElementById('uPointsDisplay').innerText = localStorage.getItem('pts') + " MC";
+        renderLogs();
+    }
+
+    function renderLogs() {
+        let list = document.getElementById('historyList');
+        list.innerHTML = logs.length === 0 ? '<p style="text-align:center; color:gray;">لا يوجد سحوبات</p>' : '';
+        // عرض السجل من الأحدث للأقدم
+        [...logs].reverse().forEach(log => {
+            list.innerHTML += `<div class="log-item"><b>${log.name}</b><br><small>${log.date}</small> - <span style="color:orange;">جاري المعالجة</span></div>`;
+        });
+    }
+
+    function showP(id, el) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        el.classList.add('active');
+    }
+
+    function openModal(type) {
+        let html = '';
+        items[type].forEach(i => {
+            html += `<div style="display:flex; justify-content:space-between; align-items:center; background:#1e293b; padding:15px; margin:10px 0; border-radius:10px;">
+                <span>${i.n}<br><small style="color:var(--green)">${i.p} MC</small></span>
+                <button onclick="confirmWithdraw('${i.n}', ${i.p})" style="background:var(--green); border:none; padding:8px 15px; border-radius:5px; font-weight:bold; cursor:pointer;">سحب</button>
+            </div>`;
+        });
+        document.getElementById('modalTitle').innerText = "سحب " + type;
+        document.getElementById('modalOptions').innerHTML = html;
+        document.getElementById('drawModal').style.display = 'flex';
+    }
+
+    function confirmWithdraw(name, price) {
+        if (userPoints < price) { alert("نقاطك لا تكفي!"); return; }
+        
+        // خصم النقاط وحفظها
+        userPoints -= price;
+        localStorage.setItem('pts', userPoints);
+        
+        // إضافة العملية للسجل
+        let now = new Date().toLocaleString('ar-EG');
+        logs.push({name: name, date: now});
+        localStorage.setItem('logs', JSON.stringify(logs));
+        
+        // التحويل للواتساب مع الرسالة
+        let user = localStorage.getItem('user');
+        window.open(`https://wa.me/21628401073?text=طلب سحب جديد: %0Aالمستخدم: ${user} %0Aالطلب: ${name} %0Aالسعر: ${price} MC`);
+        
+        alert("تم السحب بنجاح! سيتم نقلك للواتساب وتسجيل العملية في السجل.");
+        document.getElementById('drawModal').style.display = 'none';
+        updateUI();
+    }
+</script>
+</body>
+</html>
